@@ -194,15 +194,29 @@ body.sp-lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 
 /* ===== HAMBURGER MENU ===== */
-.burger{display:none;width:46px;height:46px;border:1px solid rgba(74,222,128,.55);border-radius:10px;background:rgba(6,18,10,.85);cursor:pointer;position:relative;flex:none;margin-left:10px;-webkit-tap-highlight-color:transparent}
-.burger span{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6);transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .2s,top .35s}
+/* ===== TRANSPARENT NAV (overrides the original nav look) ===== */
+nav{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;box-shadow:none;transition:padding .35s ease}
+nav.nav-min{padding-top:10px;padding-bottom:10px}
+nav ul a{color:#eaf3ec;text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8)}
+nav ul a:hover{color:#4ade80}
+.logo,.asbm-chip{filter:drop-shadow(0 2px 10px rgba(0,0,0,.5))}
+nav ul,nav>.btn{transition:opacity .35s ease,transform .35s ease,visibility .35s}
+nav.nav-min ul,nav.nav-min>.btn{position:absolute;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px)}
+
+/* ===== HAMBURGER ===== */
+.burger{display:block;flex:none;position:relative;width:0;height:46px;margin-left:0;border:0 solid rgba(74,222,128,.6);border-radius:10px;background:rgba(6,18,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;opacity:0;pointer-events:none;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:width .35s ease,margin .35s ease,opacity .35s ease,border-width .35s}
+nav.nav-min .burger{width:46px;margin-left:10px;border-width:1px;opacity:1;pointer-events:auto}
+@media(max-width:720px){.burger{width:46px;margin-left:10px;border-width:1px;opacity:1;pointer-events:auto}}
+.burger span{position:absolute;left:12px;width:20px;height:2px;border-radius:2px;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6);transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .2s,top .35s}
 .burger span:nth-child(1){top:15px}
 .burger span:nth-child(2){top:22px}
 .burger span:nth-child(3){top:29px}
 .burger.open span:nth-child(1){top:22px;transform:rotate(45deg)}
 .burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
 .burger.open span:nth-child(3){top:22px;transform:rotate(-45deg)}
-#mMenu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(2,6,4,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+
+/* ===== FULL-SCREEN MENU (desktop and phone) ===== */
+#mMenu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(2,6,4,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 #mMenu.open{opacity:1;visibility:visible}
 #mMenu a{font:italic 900 30px 'Saira',sans-serif;letter-spacing:3px;color:#f1f5f2;text-decoration:none;padding:12px 24px;opacity:0;transform:translateY(18px);transition:opacity .4s,transform .4s,color .2s}
 #mMenu a.hl{color:#4ade80}
@@ -214,8 +228,6 @@ body.sp-lock{overflow:hidden}
 #mMenu.open a:nth-child(4){transition-delay:.26s}
 #mMenu.open a:nth-child(5){transition-delay:.32s}
 body.menu-open{overflow:hidden}
-@media(max-width:720px){.burger{display:block}}
-@media(min-width:721px){#mMenu{display:none}}
 
 /* ===== SCROLL REVEAL + EVENT CARD ENTRANCE ===== */
 .rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
@@ -2553,7 +2565,7 @@ var qrcode = function() {
     <li><a href="#register">REGISTER</a></li>
     <li><a href="#contact">CONTACT</a></li>
   </ul>
-  <a href="#register" class="btn" style="padding:10px 18px;font-size:12px">REGISTER</a>
+
    <button type="button" class="burger" id="burger" ...><span></span><span></span><span></span></button>
 </nav>
 
@@ -3118,6 +3130,21 @@ document.getElementById("closeModal").addEventListener("click", () => {
       c.classList.add("rv-card"); io.observe(c);
     });
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  var n=document.querySelector("nav"); if(!n) return;
+  var min=false;
+  function check(){
+    var y=window.scrollY||document.documentElement.scrollTop;
+    var next=min?(y>20):(y>70);          /* collapse after 70px, expand again near the very top */
+    if(next!==min){ min=next; n.classList.toggle("nav-min",min); }
+  }
+  window.addEventListener("scroll",check,{passive:true});
+  check();
 })();
 </script>
 
