@@ -166,11 +166,6 @@
     .member{grid-template-columns:22px 1fr auto}
     .member input[type=email]{grid-column:2/3}
   }
-/* ===== VIDEO BACKGROUND (main website) ===== */
-#bgWrap{position:fixed;inset:0;z-index:-2;background:#020604 url("assets/hero-poster.jpg") center/cover no-repeat}
-#bgVideo{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}
-#bgVideo.on{opacity:1}
-.bgShade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,6,4,.5),rgba(2,6,4,.75))}
 
 /* ===== SPLASH (Doom photo) ===== */
 #splash{position:fixed;inset:0;z-index:9999;background:#000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12vh;transition:opacity .9s ease,visibility .9s;animation:spFailsafe .9s ease 6s forwards}
@@ -2544,8 +2539,6 @@ var qrcode = function() {
 <body>
 
 
-  <div id="bgWrap" aria-hidden="true"><video id="bgVideo" muted loop playsinline preload="auto" poster="assets/hero-poster.jpg"></video></div>
-<div class="bgShade"></div>
 
 <div id="splash">
   <div class="sp-photo"></div>
@@ -3058,28 +3051,7 @@ document.getElementById("closeModal").addEventListener("click", () => {
 });
 </script>
 
-<script>
-(function(){
-  var v=document.getElementById("bgVideo");
-  if(v && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    var c=navigator.connection||{};
-    if(!c.saveData){
-      v.muted=true; v.playsInline=true;
-      v.addEventListener("playing",function(){v.classList.add("on")});
-      v.src=innerWidth<768?"assets/hero-mobile.mp4":"assets/hero.mp4";
-      var p=v.play(); if(p&&p.catch)p.catch(function(){});
-    }
-  }
-  var s=document.getElementById("splash"); if(!s) return;
-  document.body.classList.add("sp-lock");
-  var done=false;
-  function end(){ if(done)return; done=true; s.classList.add("out"); document.body.classList.remove("sp-lock"); setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1000); }
-  document.getElementById("spSkip").addEventListener("click",end);
-  var wait=new Promise(function(r){setTimeout(r,3300)});
-  var load=new Promise(function(r){ if(document.readyState==="complete")r(); else window.addEventListener("load",r); setTimeout(r,6000); });
-  Promise.all([wait,load]).then(end);
-})();
-</script>
+
 
 
 <script>
