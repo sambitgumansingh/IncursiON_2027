@@ -166,6 +166,11 @@
     .member{grid-template-columns:22px 1fr auto}
     .member input[type=email]{grid-column:2/3}
   }
+  
+.doom-bg{position:fixed;inset:0;z-index:-2;background:#020604 url("assets/doom-bg.jpg") center 30%/cover no-repeat}
+.doom-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,4,.35),rgba(2,6,4,.55) 45%,rgba(2,6,4,.9))}
+@media(max-width:767px){.doom-bg{background-image:url("assets/doom-bg-mobile.jpg");background-position:center 20%}}
+  
 </style>
 <script>
 /* qrcode-generator 1.4.4 by Kazuhiko Arase, MIT License */
@@ -2470,6 +2475,8 @@ var qrcode = function() {
 </script>
 </head>
 <body>
+
+  <div class="doom-bg"></div>
 
 
 <nav>
