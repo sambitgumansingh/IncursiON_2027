@@ -193,6 +193,39 @@ body.sp-lock{overflow:hidden}
 @media(max-width:767px){.sp-photo{background-image:url("assets/doom-bg-mobile.jpg");background-position:center 20%}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 
+/* ===== HAMBURGER MENU ===== */
+.burger{display:none;width:46px;height:46px;border:1px solid rgba(74,222,128,.55);border-radius:10px;background:rgba(6,18,10,.85);cursor:pointer;position:relative;flex:none;margin-left:10px;-webkit-tap-highlight-color:transparent}
+.burger span{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6);transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .2s,top .35s}
+.burger span:nth-child(1){top:15px}
+.burger span:nth-child(2){top:22px}
+.burger span:nth-child(3){top:29px}
+.burger.open span:nth-child(1){top:22px;transform:rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.burger.open span:nth-child(3){top:22px;transform:rotate(-45deg)}
+#mMenu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(2,6,4,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#mMenu.open{opacity:1;visibility:visible}
+#mMenu a{font:italic 900 30px 'Saira',sans-serif;letter-spacing:3px;color:#f1f5f2;text-decoration:none;padding:12px 24px;opacity:0;transform:translateY(18px);transition:opacity .4s,transform .4s,color .2s}
+#mMenu a.hl{color:#4ade80}
+#mMenu a:hover{color:#b8ff5c}
+#mMenu.open a{opacity:1;transform:none}
+#mMenu.open a:nth-child(1){transition-delay:.08s}
+#mMenu.open a:nth-child(2){transition-delay:.14s}
+#mMenu.open a:nth-child(3){transition-delay:.20s}
+#mMenu.open a:nth-child(4){transition-delay:.26s}
+#mMenu.open a:nth-child(5){transition-delay:.32s}
+body.menu-open{overflow:hidden}
+@media(max-width:720px){.burger{display:block}}
+@media(min-width:721px){#mMenu{display:none}}
+
+/* ===== SCROLL REVEAL + EVENT CARD ENTRANCE ===== */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.rv-in{opacity:1;transform:none}
+.rv-card{opacity:0;transform:translateY(50px) scale(.94);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv-card.rv-in{opacity:1;transform:none}
+.rv-card::after{transform:scaleX(0);transform-origin:left;transition:transform .9s ease calc(var(--d,0s) + .35s)}
+.rv-card.rv-in::after{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.rv,.rv-card{opacity:1;transform:none;transition:none}}
+
 </style>
 <script>
 /* qrcode-generator 1.4.4 by Kazuhiko Arase, MIT License */
@@ -2521,7 +2554,16 @@ var qrcode = function() {
     <li><a href="#contact">CONTACT</a></li>
   </ul>
   <a href="#register" class="btn" style="padding:10px 18px;font-size:12px">REGISTER</a>
+   <button type="button" class="burger" id="burger" ...><span></span><span></span><span></span></button>
 </nav>
+
+<div id="mMenu" aria-hidden="false">
+  <a href="#events">EVENTS</a>
+  <a href="#rules">RULES</a>
+  <a href="#payment">PAYMENT</a>
+  <a href="#register" class="hl">REGISTER</a>
+  <a href="#contact">CONTACT</a>
+</div>
 
 <!-- HERO -->
 <section class="hero">
@@ -3024,6 +3066,58 @@ document.getElementById("closeModal").addEventListener("click", () => {
   var wait=new Promise(function(r){setTimeout(r,3300)});
   var load=new Promise(function(r){ if(document.readyState==="complete")r(); else window.addEventListener("load",r); setTimeout(r,6000); });
   Promise.all([wait,load]).then(end);
+})();
+</script>
+
+
+<script>
+(function(){
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- Hamburger menu ---- */
+  var b=document.getElementById("burger"), m=document.getElementById("mMenu");
+  if(b && m){
+    var setMenu=function(open){
+      b.classList.toggle("open",open); m.classList.toggle("open",open);
+      b.setAttribute("aria-expanded",String(open));
+      b.setAttribute("aria-label",open?"Close menu":"Open menu");
+      document.body.classList.toggle("menu-open",open);
+    };
+    b.addEventListener("click",function(){ setMenu(!m.classList.contains("open")); });
+    m.addEventListener("click",function(e){ if(e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape") setMenu(false); });
+    window.addEventListener("resize",function(){ if(window.innerWidth>720) setMenu(false); });
+  }
+
+  /* ---- Scroll reveal + staggered event cards ---- */
+  if(reduce || !("IntersectionObserver" in window)) return;
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el=en.target; io.unobserve(el);
+      var d=parseFloat(el.style.getPropertyValue("--d"))||0;
+      el.classList.add("rv-in");
+      setTimeout(function(){            /* hand hover effects back to your original CSS */
+        el.classList.remove("rv","rv-card","rv-in");
+        el.style.removeProperty("--d");
+      },(d+1.8)*1000);
+    });
+  },{threshold:0.08,rootMargin:"0px 0px -40px 0px"});
+
+  document.querySelectorAll(".eyebrow,section>h2,.box,.pay-sec,#regForm,.person,footer").forEach(function(el){
+    var idx=Array.prototype.indexOf.call(el.parentElement.children,el);
+    el.style.setProperty("--d",(Math.min(idx,4)*0.08)+"s");
+    el.classList.add("rv"); io.observe(el);
+  });
+
+  var grid=document.getElementById("eventGrid");
+  if(grid){
+    var cols=getComputedStyle(grid).gridTemplateColumns.split(" ").length||1;
+    grid.querySelectorAll(".card").forEach(function(c,i){
+      c.style.setProperty("--d",((i%cols)*0.13)+"s");   /* stagger within each row */
+      c.classList.add("rv-card"); io.observe(c);
+    });
+  }
 })();
 </script>
 
